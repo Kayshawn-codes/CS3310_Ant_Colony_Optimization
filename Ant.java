@@ -12,7 +12,8 @@ public class Ant {
       path = new int[numNodes];
       path[0] = startNode;
       visited[startNode] = true;
-      numVisited = 1; 
+      numVisited = 1;
+      currentNode = startNode;//added intialize currentNode
    }
 
    /*Calculate one unvisited node using pheromone and distance information.*/
@@ -51,11 +52,14 @@ public class Ant {
          }
       }
 
+      if(nextNode == -1) 
+         return false;//gurads against a -1 no ealry return
+
       //Updates based on the selected new node
       currentNode = nextNode;
       visited[nextNode] = true;
       numVisited += 1;
-      path[numVisited]= nextNode;
+      path[numVisited - 1] = nextNode;//uses numvisited -1 to match path index
       return true;
 
    }
