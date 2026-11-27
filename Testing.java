@@ -17,7 +17,14 @@ public class Testing {
    public static void main(String[] args) {
       float[][] graph = generateGraph(20);
       for(int x = 0; x < graph.length; x++){
-         System.out.printf("Node %d: (%f, %f)\n", x, graph[x][0], graph[x][1]);
+         System.out.printf("Node %d: (%f, %f)\n", x+1, graph[x][0], graph[x][1]);
       }
+      int[] path = AntColonyOptimization.runACO(graph, graph.length);
+
+      System.out.print("Path \n -------------------------------------------------\n");
+      for(int x = 0; x < path.length; x++){
+         System.out.printf("Node: %d, ", path[x]+1); 
+      }
+      System.out.println();
    }
 }

@@ -11,6 +11,7 @@ public class Ant {
       visited = new boolean[numNodes];
       path = new int[numNodes];
       path[0] = startNode;
+      currentNode = startNode;
       visited[startNode] = true;
       numVisited = 1; 
    }
@@ -54,8 +55,7 @@ public class Ant {
       //Updates based on the selected new node
       currentNode = nextNode;
       visited[nextNode] = true;
-      numVisited += 1;
-      path[numVisited]= nextNode;
+      path[numVisited++]= nextNode;
       return true;
 
    }
@@ -71,12 +71,13 @@ public class Ant {
    public int[] getPath(){return path.clone(); }
    public int getStartNode() { return path[0]; }
 
-   private double getTourLength(float[][] distances){
+   //Traverse the entire saved path and calculate total distance.
+   public double getTourLength(float[][] distances){
       double length = 0.0;
       for(int i = 0; i < path.length-1; i++){
          length += (distances[path[i]][path[i+1]]);
       }
-      return length;
+      return length + distances[path[path.length-1]][path[0]];
    }   
 
 
