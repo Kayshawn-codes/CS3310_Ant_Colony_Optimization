@@ -11,23 +11,35 @@ public class AntColonyOptimization {
 
    //List of default parameters for a non complete method call
    private static final int DEFAULT_ITERATIONS = 100; 
-   private static final double DEFAULT_ALPHA = 1.0; //Emphasis to put on pheremones
+   private static final double DEFAULT_ALPHA = 1.0; //Emphasis to put on pheromones
    private static final double DEFAULT_BETA = 3.0; //Emphasis to put on distances
-   private static final double DEFAULT_EVAPORATION = 0.5; //How fast laid pheremones evaporate (increse to decrease path varience)
-   private static final double DEFAULT_PHEROMONE = 100.0;//The amount of pheremones to distribute on a trail
+   private static final double DEFAULT_EVAPORATION = 0.5; //How fast laid pheromones evaporate (increse to decrease path varience)
+   private static final double DEFAULT_PHEROMONE = 100.0;//The amount of pheromones to distribute on a trail
+   private static final int DEFAULT_ELITIST_WEIGHT = 4;//e global bes reinforcement
 
    //Simple overload to run ant system with default values
    public static int[] runACO(float[][] points, int numAnts){
      return runACO(points, numAnts, DEFAULT_ITERATIONS, DEFAULT_ALPHA,
-            DEFAULT_BETA, DEFAULT_EVAPORATION, DEFAULT_PHEROMONE, new Random());
+            DEFAULT_BETA, DEFAULT_EVAPORATION, DEFAULT_PHEROMONE, DEFAULT_ELITIST_WEIGHT, new Random());
 
    }
+   
+   public static int[] runACO(float[][] points, int numAnts, int iterations, //Without explicit elitist weight
+                              double alpha, double beta, double evaporation, 
+                              double pheromone, Random random){
+      return runACO(points, numAnts, iterations, alpha, beta, evaporation, pheromone, DEFAULT_ELITIST_WEIGHT, random);
+                              }
 
+   
    //Runs the ant system with choosable parameters
    public static int[] runACO(float[][] points, int numAnts, int iterations, double alpha,
-                              double beta, double evaporation, double pheremone, Random random){
+                              double beta, double evaporation, double pheromone, int elitistWeight, Random random){
 
-      validateArguments(points, numAnts, iterations, evaporation, pheremone);
+      validateArguments(points, numAnts, iterations, evaporation, pheromone);
+      if (elitistWeight < 0){
+         throw new IllegalArgumentException("Elitist weight must be positive");
+      }
+
       int numNodes = points.length;
       pointGraph = points; 
       distanceGraph = buildDistanceGraph(points);
@@ -55,12 +67,31 @@ public class AntColonyOptimization {
             }
          }
          evaporate(evaporation);
-         depositPheremones(ants, pheremone);
+         depositPheromones(ants, pheromone);
+
+         if(bestPath != null && elitistWeight > 0){
+            depositElitistPheromones(bestPath,pheromone,elitistWeight);
+         }
       }
       return bestPath.clone();
    }
 
-   //Adjust old pheremone values
+   private static void depositElitistPheromones(int[] bestTour, double pheromone, int elitistWeight) {
+      double bestTourLength = 0.0;
+      for(int i = 0; i < bestTour.length - 1; i++){
+         bestTourLength += distanceGraph[bestTour[i]][bestTour[i+1]];
+      }
+      bestTourLength += distanceGraph[bestTour[bestTour.length-1]][bestTour[0]];
+
+      float deposit = (float)(elitistWeight * pheromone / bestTourLength);
+
+      for(int i = 0; i < bestTour.length - 1; i++){
+         addPheromones(bestTour[i], bestTour[i+1], deposit);
+      }
+      addPheromones(bestTour[bestTour.length-1], bestTour[0], deposit);
+   }
+
+   //Adjust old pheromone values
    private static void evaporate(double evaporation){
       for(int from = 0; from < pheromoneGraph.length; from++){
          for(int to = from+1; to < pheromoneGraph.length; to++){
@@ -70,8 +101,8 @@ public class AntColonyOptimization {
       }
    }
 
-   //For each ant place a pheremone value on the pheremone graph along its path
-   private static void depositPheremones(Ant[] ants, double pheromone){
+   //For each ant place a pheromone value on the pheromone graph along its path
+   private static void depositPheromones(Ant[] ants, double pheromone){
       for(Ant ant : ants){
          int[] path = ant.getPath();
          float deposit = (float)(pheromone/ant.getTourLength(distanceGraph));
@@ -135,7 +166,7 @@ public class AntColonyOptimization {
    }
    
    public static float[][] getGraph() { return pointGraph; }
-   public static float[][] getPheremoneGraph() { return pheromoneGraph; }
+   public static float[][] getPheromoneGraph() { return pheromoneGraph; }
    public static int[] getBestPath() {return bestPath == null ? null : bestPath.clone();}
    public static double getBestLength() {return bestLength;}
 }
