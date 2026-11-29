@@ -76,7 +76,7 @@ public class AntColonyOptimization {
       return bestPath.clone();
    }
 
-   private static void depositElitistPheromones(int[] bestTour, double pheromone, int elitistWeight) {
+   private static void depositElitistPheromones(int[] bestTour, double pheromone, int elitistWeight) {//adds to the node
       double bestTourLength = 0.0;
       for(int i = 0; i < bestTour.length - 1; i++){
          bestTourLength += distanceGraph[bestTour[i]][bestTour[i+1]];
