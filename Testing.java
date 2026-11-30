@@ -26,5 +26,15 @@ public class Testing {
          System.out.printf("Node: %d, ", path[x]+1); 
       }
       System.out.println();
+      System.out.printf("EAS best length: %.4f%n",AntColonyOptimization.getBestLength());
+      System.out.println();
+
+      int[] mmasPath = MaxMinAntSystem.runMMAS(graph, graph.length);
+      System.out.println("\nMMAS Path \n--------------------------------------------\n");
+      for (int x = 0; x < mmasPath.length; x++) {
+            System.out.printf("Node: %d,", mmasPath[x] + 1);
+      }
+      System.out.println();
+      System.out.printf("MMAS best length: %.4f%n",MaxMinAntSystem.getBestLength());
    }
 }
