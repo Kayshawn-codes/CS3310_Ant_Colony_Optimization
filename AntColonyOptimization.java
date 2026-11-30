@@ -37,6 +37,21 @@ public class AntColonyOptimization {
          Arrays.fill(pheromoneGraph[from], 1.0f); //Start all nodes with 1 pheremone value
          pheromoneGraph[from][from] = 0.0f; //Self to self pheremones should be none
       }
+   }
+
+
+   public static void runACO(float[][] graph, int numAnts, int iterations){//parameterized contructor
+      int numNodes = graph.length;
+      pointGraph = graph; 
+
+      float[][] distances = buildDistanceMatrix(graph);//gets the matrix for the graph of the distances
+
+      pheromoneGraph = new float[numNodes][numNodes];//inialize the graph
+      for(int i = 0; i < numNodes; i++){
+         for(int j = 0; j < numNodes; j++){
+            pheromoneGraph[i][j] = (float) initialPheromone; 
+         }
+      }
 
       bestPath = null;
       bestLength = Double.POSITIVE_INFINITY;
